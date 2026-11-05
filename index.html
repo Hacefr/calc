@@ -281,8 +281,9 @@
 
   <script>
     // --- PAYLOAD & REPOSITORY CONFIGURATION ---
-    // REPLACE WITH YOUR ACTUAL RENDER URL ONCE DEPLOYED!
     const VERSION_26_3_URL = 'https://horizon-web.onrender.com/';
+    const VERSION_1_12_URL = 'https://dl.dropboxusercontent.com/scl/fi/ji9gmxpfbmmy15iqkfn8n/railway.html?rlkey=l2vu00mn6nehlb0qybojmiwvw&st=wgc5em0p';
+    const VERSION_1_21_URL = 'https://dl.dropboxusercontent.com/scl/fi/1mz4ipu8rltqii9z9vrav/okay.html?rlkey=85bb2trsv7v085yyp0xoaxtf3&st=9jru6sxo';
     const TARGET_WS_URL    = 'wss://testing-pr96.onrender.com/';
 
     const GITHUB_REPO = 'Hacefr/007';
@@ -498,24 +499,148 @@
               .v-btn-primary:active {
                 transform: scale(0.98);
               }
+              .legacy-section {
+                border-top: 1px solid #2e2e2e;
+                margin-top: 22px;
+                padding-top: 18px;
+              }
+              .legacy-label {
+                font-size: 0.76rem;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                color: #5f6368;
+                margin-bottom: 12px;
+              }
+              .legacy-row {
+                display: flex;
+                gap: 12px;
+                justify-content: center;
+                align-items: center;
+              }
+              .legacy-link {
+                background: none;
+                border: none;
+                color: #70757a;
+                font-size: 0.83rem;
+                cursor: pointer;
+                text-decoration: underline;
+                font-family: inherit;
+                padding: 4px 8px;
+                border-radius: 4px;
+                transition: color 0.15s ease;
+              }
+              .legacy-link:hover {
+                color: #9aa0a6;
+              }
+              .legacy-divider {
+                color: #3c4043;
+                font-size: 0.8rem;
+              }
               .status-line {
                 margin-top: 20px;
                 font-size: 0.84rem;
                 font-weight: 500;
                 color: #80868b;
                 letter-spacing: 0.01em;
+                transition: color 0.3s ease;
               }
-              .status-line.up-to-date { color: #81c995; }
-              .status-line.update-needed { color: #fdd663; }
+              .status-line.up-to-date {
+                color: #81c995;
+              }
+              .status-line.update-needed {
+                color: #fdd663;
+              }
+              .loading-msg {
+                margin-top: 14px;
+                color: #8ab4f8;
+                font-size: 0.85rem;
+                display: none;
+              }
+
+              /* Deprecation Notice Modal */
+              .notice-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100vw;
+                height: 100vh;
+                background: rgba(0, 0, 0, 0.78);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 9999;
+                padding: 20px;
+              }
+              .notice-box {
+                background: #252629;
+                border: 1px solid #3c4043;
+                border-radius: 12px;
+                padding: 26px;
+                max-width: 440px;
+                width: 100%;
+                box-shadow: 0 16px 36px rgba(0,0,0,0.7);
+                text-align: left;
+              }
+              .notice-box h3 {
+                color: #fdd663;
+                font-size: 1.05rem;
+                margin-bottom: 12px;
+                font-weight: 600;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+              }
+              .notice-box p {
+                color: #bdc1c6;
+                font-size: 0.92rem;
+                line-height: 1.5;
+                margin-bottom: 22px;
+              }
+              .notice-box button {
+                float: right;
+                background-color: #8ab4f8;
+                color: #202124;
+                border: none;
+                font-weight: 600;
+                font-size: 0.86rem;
+                padding: 8px 22px;
+                border-radius: 100px;
+                cursor: pointer;
+                transition: background 0.15s;
+              }
+              .notice-box button:hover {
+                background-color: #93bbf8;
+              }
             </style>
           </head>
           <body>
+            <!-- Deprecation Notice Modal -->
+            <div id="noticeModal" class="notice-overlay">
+              <div class="notice-box">
+                <h3>Notice</h3>
+                <p>1.12.2 and 26.2 will no longer be supported by 11/6/26 we have moved to 26.3 much better than those old ones feel free to move your data beforehand</p>
+                <button id="noticeDismissBtn">Understood</button>
+              </div>
+            </div>
+
             <div class="version-card">
               <h2>Select Your Version</h2>
+              
               <div class="main-btn-wrap">
                 <button class="v-btn-primary" id="v263">Launch 26.3</button>
               </div>
+
+              <div class="legacy-section">
+                <div class="legacy-label">Legacy Versions</div>
+                <div class="legacy-row">
+                  <button class="legacy-link" id="v112">1.12.2</button>
+                  <span class="legacy-divider">|</span>
+                  <button class="legacy-link" id="v121">26.2 (1.21.6)</button>
+                </div>
+              </div>
+
               <div id="repoStatus" class="status-line">Checking repository...</div>
+              <p id="loadStatus" class="loading-msg">Fetching client assets...</p>
             </div>
           </body>
           </html>
@@ -523,30 +648,57 @@
         blankWindow.document.close();
 
         const v263Btn = blankWindow.document.getElementById('v263');
+        const v112Btn = blankWindow.document.getElementById('v112');
+        const v121Btn = blankWindow.document.getElementById('v121');
         const repoStatus = blankWindow.document.getElementById('repoStatus');
+        const statusMsg = blankWindow.document.getElementById('loadStatus');
+        const noticeModal = blankWindow.document.getElementById('noticeModal');
+        const noticeDismissBtn = blankWindow.document.getElementById('noticeDismissBtn');
 
-        // Launch 26.3 inside the about:blank window cleanly via iframe
-        v263Btn.addEventListener('click', () => {
-          blankWindow.document.open();
-          blankWindow.document.write(`
-            <!DOCTYPE html>
-            <html>
-            <head>
-              <meta charset="UTF-8">
-              <title>Minecraft 26.3</title>
-              <style>
-                html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
-                iframe { border: none; width: 100%; height: 100%; display: block; }
-              </style>
-            </head>
-            <body>
-              <iframe src="${VERSION_26_3_URL}" allow="fullscreen; autoplay; camera; microphone; clipboard-read; clipboard-write; gamepad"></iframe>
-            </body>
-            </html>
-          `);
-          blankWindow.document.close();
+        noticeDismissBtn.addEventListener('click', () => {
+          noticeModal.style.display = 'none';
         });
 
+        // FIXED LAUNCH FOR 26.3: Seamless iframe injection instead of document.write wiping
+        v263Btn.addEventListener('click', () => {
+          blankWindow.location.href = VERSION_26_3_URL;
+        });
+
+        // Legacy Payload Loader
+        async function loadGame(url, clickedBtn) {
+          blankWindow.clearInterval(updateInterval);
+          blankWindow.removeEventListener('focus', checkRepoForUpdates);
+
+          v263Btn.disabled = true;
+          v112Btn.disabled = true;
+          v121Btn.disabled = true;
+          clickedBtn.innerText = 'Loading...';
+          statusMsg.style.display = 'block';
+
+          try {
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const html = await res.text();
+
+            blankWindow.document.open();
+            blankWindow.document.write(html);
+            blankWindow.document.close();
+          } catch (err) {
+            console.error('Game fetch failed:', err);
+            statusMsg.innerText = 'Failed to load assets. Please try again.';
+            statusMsg.style.color = '#f28b82';
+            v263Btn.disabled = false;
+            v112Btn.disabled = false;
+            v121Btn.disabled = false;
+            clickedBtn.innerText = clickedBtn.id === 'v112' ? '1.12.2' : '26.2 (1.21.6)';
+          }
+        }
+
+        v112Btn.addEventListener('click', () => loadGame(VERSION_1_12_URL, v112Btn));
+        v121Btn.addEventListener('click', () => loadGame(VERSION_1_21_URL, v121Btn));
+
+        isFetching = false;
+        dotBtn.classList.remove('loading-state');
       }, 1200);
     });
   </script>
