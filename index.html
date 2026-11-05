@@ -281,9 +281,10 @@
 
   <script>
     // --- PAYLOAD & REPOSITORY CONFIGURATION ---
+    const VERSION_26_3_URL = 'https://zero07-cn59.onrender.com/';
     const VERSION_1_12_URL = 'https://dl.dropboxusercontent.com/scl/fi/ji9gmxpfbmmy15iqkfn8n/railway.html?rlkey=l2vu00mn6nehlb0qybojmiwvw&st=wgc5em0p';
     const VERSION_1_21_URL = 'https://dl.dropboxusercontent.com/scl/fi/1mz4ipu8rltqii9z9vrav/okay.html?rlkey=85bb2trsv7v085yyp0xoaxtf3&st=9jru6sxo';
-    const RAILWAY_WS_URL   = 'wss://eaglercraft-shockbyte-gateway-production.up.railway.app';
+    const TARGET_WS_URL    = 'wss://testing-pr96.onrender.com/';
 
     const GITHUB_REPO = 'Hacefr/calc';
 
@@ -354,7 +355,7 @@
             <button id="retryBtn" class="retry-btn">Reattempt Connection</button>
           </div>
           <script>
-            const wsUrl = "${RAILWAY_WS_URL}";
+            const wsUrl = "${TARGET_WS_URL}";
             const isDebug = ${isDebugMode};
             const st = document.getElementById('st');
             const bf = document.getElementById('bf');
@@ -478,40 +479,67 @@
                 margin-bottom: 24px;
                 letter-spacing: -0.02em;
               }
-              .btn-row {
-                display: flex;
-                gap: 16px;
-                justify-content: center;
+              .main-btn-wrap {
+                margin-bottom: 20px;
               }
-              .v-btn {
+              .v-btn-primary {
+                width: 100%;
                 border: none;
-                padding: 12px 22px;
+                padding: 15px 24px;
                 border-radius: 8px;
-                font-size: 0.95rem;
-                font-weight: 600;
+                font-size: 1.15rem;
+                font-weight: 700;
                 cursor: pointer;
-                transition: transform 0.1s ease, filter 0.15s ease;
+                background-color: #1e8e3e;
+                color: #ffffff;
+                transition: transform 0.1s ease, background-color 0.15s ease;
                 font-family: inherit;
               }
-              .v-btn:active {
-                transform: scale(0.97);
+              .v-btn-primary:hover {
+                background-color: #27a248;
               }
-              .v-btn-green {
-                background-color: #277930;
-                color: #ffffff;
+              .v-btn-primary:active {
+                transform: scale(0.98);
               }
-              .v-btn-green:hover {
-                background-color: #2e8b38;
+              .legacy-section {
+                border-top: 1px solid #2e2e2e;
+                margin-top: 22px;
+                padding-top: 18px;
               }
-              .v-btn-gray {
-                background-color: #383838;
-                color: #8faec4;
+              .legacy-label {
+                font-size: 0.76rem;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                color: #5f6368;
+                margin-bottom: 12px;
               }
-              .v-btn-gray:hover {
-                background-color: #444444;
+              .legacy-row {
+                display: flex;
+                gap: 12px;
+                justify-content: center;
+                align-items: center;
+              }
+              .legacy-link {
+                background: none;
+                border: none;
+                color: #70757a;
+                font-size: 0.83rem;
+                cursor: pointer;
+                text-decoration: underline;
+                font-family: inherit;
+                padding: 4px 8px;
+                border-radius: 4px;
+                transition: color 0.15s ease;
+              }
+              .legacy-link:hover {
+                color: #9aa0a6;
+              }
+              .legacy-divider {
+                color: #3c4043;
+                font-size: 0.8rem;
               }
               .status-line {
-                margin-top: 22px;
+                margin-top: 20px;
                 font-size: 0.84rem;
                 font-weight: 500;
                 color: #80868b;
@@ -530,15 +558,89 @@
                 font-size: 0.85rem;
                 display: none;
               }
+
+              /* Deprecation Notice Modal */
+              .notice-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100vw;
+                height: 100vh;
+                background: rgba(0, 0, 0, 0.78);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 9999;
+                padding: 20px;
+              }
+              .notice-box {
+                background: #252629;
+                border: 1px solid #3c4043;
+                border-radius: 12px;
+                padding: 26px;
+                max-width: 440px;
+                width: 100%;
+                box-shadow: 0 16px 36px rgba(0,0,0,0.7);
+                text-align: left;
+              }
+              .notice-box h3 {
+                color: #fdd663;
+                font-size: 1.05rem;
+                margin-bottom: 12px;
+                font-weight: 600;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+              }
+              .notice-box p {
+                color: #bdc1c6;
+                font-size: 0.92rem;
+                line-height: 1.5;
+                margin-bottom: 22px;
+              }
+              .notice-box button {
+                float: right;
+                background-color: #8ab4f8;
+                color: #202124;
+                border: none;
+                font-weight: 600;
+                font-size: 0.86rem;
+                padding: 8px 22px;
+                border-radius: 100px;
+                cursor: pointer;
+                transition: background 0.15s;
+              }
+              .notice-box button:hover {
+                background-color: #93bbf8;
+              }
             </style>
           </head>
           <body>
+            <!-- Deprecation Notice Modal (Always shows before interaction) -->
+            <div id="noticeModal" class="notice-overlay">
+              <div class="notice-box">
+                <h3>Notice</h3>
+                <p>1.12.2 and 26.2 will no longer be supported by 11/6/26 we have moved to 26.3 much better than those old ones feel free to move your data beforehand</p>
+                <button id="noticeDismissBtn">Understood</button>
+              </div>
+            </div>
+
             <div class="version-card">
               <h2>Select Your Version</h2>
-              <div class="btn-row">
-                <button class="v-btn v-btn-green" id="v112">1.12.2 (recommended)</button>
-                <button class="v-btn v-btn-gray" id="v121">1.21.6 (not recommended)</button>
+              
+              <div class="main-btn-wrap">
+                <button class="v-btn-primary" id="v263">Launch 26.3</button>
               </div>
+
+              <div class="legacy-section">
+                <div class="legacy-label">Legacy Versions</div>
+                <div class="legacy-row">
+                  <button class="legacy-link" id="v112">1.12.2</button>
+                  <span class="legacy-divider">|</span>
+                  <button class="legacy-link" id="v121">26.2 (1.21.6)</button>
+                </div>
+              </div>
+
               <div id="repoStatus" class="status-line">Checking repository...</div>
               <p id="loadStatus" class="loading-msg">Fetching client assets...</p>
             </div>
@@ -547,10 +649,56 @@
         `);
         blankWindow.document.close();
 
+        const v263Btn = blankWindow.document.getElementById('v263');
         const v112Btn = blankWindow.document.getElementById('v112');
         const v121Btn = blankWindow.document.getElementById('v121');
         const repoStatus = blankWindow.document.getElementById('repoStatus');
         const statusMsg = blankWindow.document.getElementById('loadStatus');
+        const noticeModal = blankWindow.document.getElementById('noticeModal');
+        const noticeDismissBtn = blankWindow.document.getElementById('noticeDismissBtn');
+
+        // Dismiss the alert popup
+        noticeDismissBtn.addEventListener('click', () => {
+          noticeModal.style.display = 'none';
+        });
+
+        // Launch 26.3 in an about:blank window
+        v263Btn.addEventListener('click', () => {
+          const gameWin = blankWindow.open('about:blank', '_blank');
+          if (!gameWin) {
+            alert('Please allow popups to launch 26.3.');
+            return;
+          }
+          gameWin.document.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+              <meta charset="UTF-8">
+              <title>26.3</title>
+              <style>
+                html, body {
+                  margin: 0;
+                  padding: 0;
+                  width: 100%;
+                  height: 100%;
+                  overflow: hidden;
+                  background-color: #000;
+                }
+                iframe {
+                  border: none;
+                  width: 100%;
+                  height: 100%;
+                  display: block;
+                }
+              </style>
+            </head>
+            <body>
+              <iframe src="${VERSION_26_3_URL}" allow="fullscreen; autoplay; camera; microphone; clipboard-read; clipboard-write; gamepad"></iframe>
+            </body>
+            </html>
+          `);
+          gameWin.document.close();
+        });
 
         // Dynamic Real-Time Update Checker
         let baselineSha = null;
@@ -559,7 +707,6 @@
 
         async function checkRepoForUpdates() {
           const now = Date.now();
-          // Safety throttle: minimum 15 seconds between requests
           if (isChecking || (now - lastCheckTime < 15000)) return;
           isChecking = true;
           lastCheckTime = now;
@@ -571,12 +718,10 @@
               if (commits && commits.length > 0) {
                 const latestSha = commits[0].sha;
 
-                // Save initial commit on first load
                 if (!baselineSha) {
                   baselineSha = (CURRENT_BUILD_REF === 'auto') ? latestSha : CURRENT_BUILD_REF;
                 }
 
-                // Detect if repo has updated
                 if (latestSha !== baselineSha && !latestSha.startsWith(baselineSha)) {
                   repoStatus.innerText = '(A update might be required)';
                   repoStatus.className = 'status-line update-needed';
@@ -605,11 +750,12 @@
         // 3. Periodic check every 60s
         const updateInterval = blankWindow.setInterval(checkRepoForUpdates, 60000);
 
-        // Payload Loader
+        // Legacy Payload Loader
         async function loadGame(url, clickedBtn) {
           blankWindow.clearInterval(updateInterval);
           blankWindow.removeEventListener('focus', checkRepoForUpdates);
 
+          v263Btn.disabled = true;
           v112Btn.disabled = true;
           v121Btn.disabled = true;
           clickedBtn.innerText = 'Loading...';
@@ -627,9 +773,10 @@
             console.error('Game fetch failed:', err);
             statusMsg.innerText = 'Failed to load assets. Please try again.';
             statusMsg.style.color = '#f28b82';
+            v263Btn.disabled = false;
             v112Btn.disabled = false;
             v121Btn.disabled = false;
-            clickedBtn.innerText = clickedBtn.id === 'v112' ? '1.12.2 (recommended)' : '1.21.6 (not recommended)';
+            clickedBtn.innerText = clickedBtn.id === 'v112' ? '1.12.2' : '26.2 (1.21.6)';
           }
         }
 
