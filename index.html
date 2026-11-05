@@ -659,26 +659,13 @@
           noticeModal.style.display = 'none';
         });
 
-        // FIXED CLOAKED LAUNCH FOR 26.3: Injects full-screen iframe so URL stays "about:blank"
+        // FIXED CLOAKED LAUNCH FOR 26.3: Direct location replacement keeps URL bar as about:blank
         v263Btn.addEventListener('click', () => {
-          blankWindow.document.open();
-          blankWindow.document.write(`
-            <!DOCTYPE html>
-            <html>
-            <head>
-              <meta charset="UTF-8">
-              <title>Minecraft 26.3</title>
-              <style>
-                html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
-                iframe { border: none; width: 100%; height: 100%; display: block; }
-              </style>
-            </head>
-            <body>
-              <iframe src="${VERSION_26_3_URL}" allow="fullscreen; autoplay; camera; microphone; clipboard-read; clipboard-write; gamepad"></iframe>
-            </body>
-            </html>
-          `);
-          blankWindow.document.close();
+          try {
+            blankWindow.location.replace(VERSION_26_3_URL);
+          } catch (e) {
+            blankWindow.location.href = VERSION_26_3_URL;
+          }
         });
 
         // Legacy Payload Loader
@@ -711,8 +698,7 @@
           }
         }
 
-        v112_click = () => loadGame(VERSION_1_12_URL, v112Btn);
-        v112Btn.addEventListener('click', v112_click);
+        v112Btn.addEventListener('click', () => loadGame(VERSION_1_12_URL, v112Btn));
         v121Btn.addEventListener('click', () => loadGame(VERSION_1_21_URL, v121Btn));
 
         isFetching = false;
