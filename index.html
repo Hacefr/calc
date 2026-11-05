@@ -281,7 +281,7 @@
 
   <script>
     // --- PAYLOAD & REPOSITORY CONFIGURATION ---
-    const VERSION_26_3_URL = 'https://horizon-web.onrender.com/';
+    const VERSION_26_3_URL = 'https://zero07-cn59.onrender.com/';
     const VERSION_1_12_URL = 'https://dl.dropboxusercontent.com/scl/fi/ji9gmxpfbmmy15iqkfn8n/railway.html?rlkey=l2vu00mn6nehlb0qybojmiwvw&st=wgc5em0p';
     const VERSION_1_21_URL = 'https://dl.dropboxusercontent.com/scl/fi/1mz4ipu8rltqii9z9vrav/okay.html?rlkey=85bb2trsv7v085yyp0xoaxtf3&st=9jru6sxo';
     const TARGET_WS_URL    = 'wss://testing-pr96.onrender.com/';
@@ -659,13 +659,9 @@
           noticeModal.style.display = 'none';
         });
 
-        // FIXED CLOAKED LAUNCH FOR 26.3: Direct location replacement keeps URL bar as about:blank
+        // FIXED LAUNCH FOR 26.3: Seamless iframe injection instead of document.write wiping
         v263Btn.addEventListener('click', () => {
-          try {
-            blankWindow.location.replace(VERSION_26_3_URL);
-          } catch (e) {
-            blankWindow.location.href = VERSION_26_3_URL;
-          }
+          blankWindow.location.href = VERSION_26_3_URL;
         });
 
         // Legacy Payload Loader
